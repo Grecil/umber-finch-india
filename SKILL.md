@@ -35,6 +35,8 @@ From [Anthropic's own page](https://support.claude.com/en/articles/19289096-remo
 
 What the individual records mean (Step 2) comes from [independent code analysis](https://github.com/LayoutXML/Umber-Finch-check), not from Anthropic.
 
+[Symbolic Software's analysis](https://symbolic.software/blog/2026-12-29-umber-finch/) of the program in version 20.3155.1 lists 185 things it **could** check, including running programs, hashed serial numbers, and counts of key presses and mouse activity (not which keys). This does not show what was collected from any one person, so never write "Anthropic collected 185 things about me". The authors say only Anthropic can tell a person whether it ran, which fields it requested and what it kept. That is why Step 4 asks for the exact list.
+
 ## Step 1. Collect the facts
 
 Ask only for what is missing:
@@ -183,7 +185,7 @@ I am a Claude [plan] user in India. My account email is [email].
 
 Please:
 1. Confirm whether my account or any of my devices was included in this test, including in the mobile apps, with every date and time.
-2. Send me a copy of all data collected about me or my devices.
+2. Send me a copy of all data collected about me or my devices, with a list of every field requested and every field received for each run. Please include any hashed identifiers, names or categories of running programs, network details, and keyboard or mouse activity counts, or confirm that they were not collected.
 3. Do not delete that data until I have received my copy. Then delete it and confirm this in writing.
 4. Tell me what the data was used for, who received it, whether it affected my account, and the legal basis for collecting it.
 5. Give me a reference number and the date by which you will reply in full.
