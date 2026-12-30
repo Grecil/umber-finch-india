@@ -63,13 +63,18 @@ The scripts only read Claude's files and save copies in a new folder in Document
 
 ```powershell
 $out = Join-Path ([Environment]::GetFolderPath('MyDocuments')) ('Umber Finch evidence ' + (Get-Date -Format 'yyyy-MM-dd HHmmss'))
-$roots = @("$env:LOCALAPPDATA\Claude", "$env:LOCALAPPDATA\Claude-Data", "$env:APPDATA\Claude")
-$roots += Get-ChildItem "$env:LOCALAPPDATA\Packages" -Directory -Filter 'Claude_*' -ErrorAction SilentlyContinue |
-  ForEach-Object { "$($_.FullName)\LocalCache\Roaming\Claude"; "$($_.FullName)\LocalCache\Local\Claude"; "$($_.FullName)\LocalCache\Local\Claude-Data" }
+$bases = @(@{ Local = $env:LOCALAPPDATA; Roaming = $env:APPDATA })
+$bases += Get-ChildItem -LiteralPath "$env:LOCALAPPDATA\Packages" -Directory -ErrorAction SilentlyContinue |
+  Where-Object { $_.Name -match '^(AnthropicPBC\.)?Claude\w*_' } |
+  ForEach-Object { @{ Local = "$($_.FullName)\LocalCache\Local"; Roaming = "$($_.FullName)\LocalCache\Roaming" } }
+$roots = foreach ($b in $bases) {
+  foreach ($name in 'Claude', 'Claude Nest', 'Claude Nest Beta') { "$($b.Local)\$name"; "$($b.Local)\$name-Data"; "$($b.Roaming)\$name" }
+}
+# Depth 3 also covers the "from-old-data-folder" that Claude can create inside a profile.
 $files = foreach ($r in $roots) {
   if (Test-Path -LiteralPath $r) {
-    Get-ChildItem -LiteralPath $r -File -Force -Recurse -Depth 1 -Filter 'umber-finch*.json' -ErrorAction SilentlyContinue
-    Get-ChildItem -Path "$r\logs", "$r\*\logs" -File -Filter 'main*.log' -ErrorAction SilentlyContinue
+    Get-ChildItem -LiteralPath $r -File -Force -Recurse -Depth 3 -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -like 'umber-finch*.json' -or ($_.Name -like 'main*.log' -and $_.Directory.Name -eq 'logs') }
   }
 }
 New-Item -ItemType Directory -Path $out -Force | Out-Null
